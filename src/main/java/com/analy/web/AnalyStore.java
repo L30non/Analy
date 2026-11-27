@@ -1,7 +1,6 @@
 package com.analy.web;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -17,7 +16,6 @@ import java.util.List;
  * after every change so data survives restarts.
  */
 @Service
-@Profile("web")
 public class AnalyStore {
 
     public static class Category {
@@ -89,6 +87,21 @@ public class AnalyStore {
     }
 
     // ---------------- account ----------------
+
+    /**
+     * Same rule as the console Register page. A strong password has:
+     * at least one special character, at least five characters,
+     * at least one number and at least one capital letter.
+     */
+    public static boolean isPasswordStrong(String password) {
+        if (password == null) return false;
+        boolean isContainSpecialChar = password.matches(".*[^a-zA-Z0-9\\s].*");
+        boolean isContainOneNum = password.matches(".*[0-9].*");
+        boolean isContainCapitalChar = password.matches(".*[A-Z].*");
+        boolean isFiveCharLong = password.length() >= 5;
+        return isContainSpecialChar && isContainOneNum && isContainCapitalChar && isFiveCharLong;
+    }
+
     public synchronized boolean authenticate(String username, String password) {
         return data.account != null
                 && data.account.username.equals(username)
@@ -180,13 +193,18 @@ public class AnalyStore {
         return e;
     }
 
+    /**
+     * Same rules as the console "Update Expense": a blank name, description or amount
+     * keeps the current value, and a new amount must be greater than zero.
+     */
     public synchronized void updateExpense(long id, String name, String desc, Double amount) {
         Expense e = data.expenses.stream().filter(x -> x.id == id).findFirst()
                 .orElseThrow(() -> new ApiException("Expense not found."));
-        checkExpense(name, amount);
-        e.name = name.trim();
-        e.description = desc == null ? "" : desc.trim();
-        e.amount = amount;
+        if (amount != null && (amount <= 0 || amount.isNaN() || amount.isInfinite()))
+            throw new ApiException("Amount must be greater than zero.");
+        if (name != null && !name.isBlank()) e.name = name.trim();
+        if (desc != null && !desc.isBlank()) e.description = desc.trim();
+        if (amount != null) e.amount = amount;
         save();
     }
 

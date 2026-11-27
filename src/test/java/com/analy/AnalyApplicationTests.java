@@ -2,10 +2,8 @@ package com.analy;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest
-@ActiveProfiles("test")
+@SpringBootTest(properties = "analy.data-file=target/test-data/context.json")
 class AnalyApplicationTests {
 
     @Test

@@ -1,18 +1,20 @@
-## Getting Started
+# Analy
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+Expense tracker with categories, built with Spring Boot. It runs as a web app in the browser.
 
-## Folder Structure
+## Run
 
-The workspace contains two folders by default, where:
+- **VS Code:** open the Run and Debug panel, pick **Analy**, then open http://localhost:8080
+- **Terminal:** `mvn spring-boot:run`, then open http://localhost:8080
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+Demo account: `ChoulongTep` / `ChoulongTep@12345`
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+Data is saved to `data/analy.json` (not committed to git).
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+## Project layout
 
-## Dependency Management
-
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+- `src/main/java/com/analy/AnalyApplication.java`: app entry point
+- `src/main/java/com/analy/web/AnalyStore.java`: business rules and saving data
+- `src/main/java/com/analy/web/ApiController.java`: JSON API used by the page
+- `src/main/resources/static/index.html`: the web page
+- `src/test/java`: tests (`mvn test`)

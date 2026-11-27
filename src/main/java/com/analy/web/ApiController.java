@@ -1,8 +1,6 @@
 package com.analy.web;
 
-import com.analy.User;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,7 +10,6 @@ import java.util.Map;
 /** JSON API used by the browser page in src/main/resources/static/index.html. */
 @RestController
 @RequestMapping("/api")
-@Profile("web")
 public class ApiController {
 
     record Credentials(String username, String password) {}
@@ -55,8 +52,9 @@ public class ApiController {
         String u = c.username() == null ? "" : c.username().trim();
         String p = c.password() == null ? "" : c.password().trim();
         if (u.isEmpty()) throw new ApiException("Username cannot be empty.");
+        if (p.isEmpty()) throw new ApiException("Please enter your password.");
         // Same rule as the console version
-        if (!User.isPasswordStrong(p)) {
+        if (!AnalyStore.isPasswordStrong(p)) {
             throw new ApiException("Password needs at least 5 characters, one number, one capital letter and one special character.");
         }
         store.register(u, p);

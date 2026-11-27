@@ -4,3 +4,6 @@ target/
 
 # Web UI saved data
 data/
+
+# VS Code Java output (Maven builds go to target/)
+bin/
