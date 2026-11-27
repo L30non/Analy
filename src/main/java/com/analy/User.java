@@ -14,7 +14,7 @@ public class User {
         this.password = password;
     }
 
-    static boolean isPasswordStrong(String password) {
+    public static boolean isPasswordStrong(String password) {
         /* Should have at least one special character
          * Should have at least five characters long
          * Should have at least one number
