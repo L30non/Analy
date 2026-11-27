@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analy</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --panel: #ffffff; --border: #e3e7ee; --text: #1f2937; --muted: #6b7280;
+    --primary: #3b5bdb; --primary-soft: #edf1ff; --danger: #e03131; --danger-soft: #fff0f0;
+    --radius: 10px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--panel); color: var(--text);
+           padding: 7px 12px; border-radius: 8px; }
+  button:hover { border-color: #c9d0dc; }
+  button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  button.primary:hover { filter: brightness(1.07); }
+  button.danger { color: var(--danger); }
+  button.danger:hover { background: var(--danger-soft); border-color: #f3c4c4; }
+  button.link { border: none; background: none; padding: 4px 6px; color: var(--muted); }
+  button.link:hover { color: var(--text); }
+  input { font: inherit; width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text); }
+  input:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+  label { display: block; font-size: 12.5px; color: var(--muted); margin: 12px 0 4px; }
+  .hidden { display: none !important; }
+  .error { color: var(--danger); font-size: 13px; min-height: 18px; margin-top: 10px; }
+
+  /* ---------- auth ---------- */
+  #auth { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+  .auth-card { width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--border);
+               border-radius: 14px; box-shadow: var(--shadow); padding: 30px 30px 26px; }
+  .brand { font-size: 26px; font-weight: 700; color: var(--primary); letter-spacing: -.5px; }
+  .tabs { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 9px; margin: 20px 0 4px; }
+  .tabs button { flex: 1; border: none; background: transparent; color: var(--muted); }
+  .tabs button.active { background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .hint li.ok { color: #2b8a3e; }
+  .hint ul { margin: 4px 0 0; padding-left: 18px; }
+
+  /* ---------- app ---------- */
+  header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 20px;
+           display: flex; align-items: center; gap: 16px; }
+  header .brand { font-size: 20px; }
+  header .spacer { flex: 1; }
+  header .who { color: var(--muted); }
+  main { max-width: 1200px; margin: 0 auto; padding: 18px 16px 40px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat, .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .stat { padding: 14px 16px; }
+  .stat .k { font-size: 12.5px; color: var(--muted); }
+  .stat .v { font-size: 22px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
+  .panel-h { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .panel-h h2 { font-size: 14px; margin: 0; flex: 1; }
+  .cats { list-style: none; margin: 0; padding: 6px; }
+  .cats li { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+  .cats li:hover { background: var(--bg); }
+  .cats li.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .cats .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .cats .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cats .amt { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .empty { color: var(--muted); padding: 22px; text-align: center; }
+
+  .toolbar { display: flex; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .toolbar h2 { margin: 0; font-size: 17px; flex: 1; min-width: 140px; }
+  .toolbar input { width: 220px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  th { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.desc { color: var(--muted); }
+  td.actions { text-align: right; white-space: nowrap; width: 1%; }
+  tr:last-child td { border-bottom: none; }
+  .cat-tag { font-size: 12px; color: var(--muted); }
+  .foot { display: flex; justify-content: space-between; padding: 12px 14px; border-top: 1px solid var(--border); color: var(--muted); }
+  .foot b { color: var(--text); font-variant-numeric: tabular-nums; }
+  mark { background: #fff3bf; color: inherit; border-radius: 2px; }
+
+  .chart-panel { margin-top: 16px; }
+  .chart-body { display: flex; gap: 28px; align-items: center; padding: 18px; flex-wrap: wrap; }
+  .legend { flex: 1; min-width: 220px; }
+  .legend .row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .legend .row:last-child { border-bottom: none; }
+  .legend .bar { flex: 1; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .legend .bar i { display: block; height: 100%; border-radius: 4px; }
+  .legend .nm { width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .legend .pct { width: 110px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+
+  /* ---------- dialog ---------- */
+  dialog { border: none; border-radius: 14px; padding: 0; width: min(420px, calc(100vw - 32px)); box-shadow: 0 20px 50px rgba(0,0,0,.2); color: var(--text); }
+  dialog::backdrop { background: rgba(17,24,39,.35); }
+  dialog form { padding: 22px 22px 18px; }
+  dialog h3 { margin: 0 0 4px; font-size: 17px; }
+  dialog .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1f2937; color: #fff;
+           padding: 10px 16px; border-radius: 8px; box-shadow: var(--shadow); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+    .toolbar input { width: 100%; }
+    td.desc, th.desc { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= Login / Register ================= -->
+<section id="auth" class="hidden">
+  <div class="auth-card">
+    <div class="brand">Analy</div>
+    <div style="color:var(--muted)">Track your expenses by category</div>
+    <div class="tabs">
+      <button type="button" id="tabLogin" class="active">Login</button>
+      <button type="button" id="tabRegister">Register</button>
+    </div>
+    <form id="authForm" autocomplete="on">
+      <label for="username">Username</label>
+      <input id="username" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div id="pwHint" class="hint hidden">
+        Password requirements:
+        <ul>
+          <li data-rule="special">at least one special character</li>
+          <li data-rule="len">at least five characters long</li>
+          <li data-rule="num">at least one number</li>
+          <li data-rule="cap">at least one capital letter</li>
+        </ul>
+      </div>
+      <div id="authError" class="error"></div>
+      <button class="primary" id="authSubmit" style="width:100%;margin-top:6px;padding:10px">Login</button>
+    </form>
+  </div>
+</section>
+
+<!-- ================= Main app ================= -->
+<section id="app" class="hidden">
+  <header>
+    <div class="brand">Analy</div>
+    <div class="spacer"></div>
+    <span class="who" id="who"></span>
+    <button class="link" id="logoutBtn">Log out</button>
+  </header>
+  <main>
+    <div class="stats">
+      <div class="stat"><div class="k">Total spending</div><div class="v" id="statTotal">$0.00</div></div>
+      <div class="stat"><div class="k">Expenses</div><div class="v" id="statCount">0</div></div>
+      <div class="stat"><div class="k">Top category</div><div class="v" id="statTop">–</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="panel-h"><h2>Categories</h2><button class="primary" id="addCatBtn">+ Add</button></div>
+        <ul class="cats" id="catList"></ul>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <h2 id="viewTitle">All expenses</h2>
+          <input id="search" type="search" placeholder="Search name or description…">
+          <span id="catActions" class="hidden" style="display:flex;gap:8px">
+            <button id="renameCatBtn">Rename</button>
+            <button class="danger" id="deleteCatBtn">Delete</button>
+          </span>
+          <button class="primary" id="addExpBtn">+ Add expense</button>
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th class="desc">Description</th><th class="num">Amount</th><th></th></tr></thead>
+          <tbody id="expBody"></tbody>
+        </table>
+        <div class="foot"><span id="footCount"></span><span>Total: <b id="footTotal">$0.00</b></span></div>
+      </div>
+    </div>
+
+    <div class="panel chart-panel">
+      <div class="panel-h"><h2>Spending by category</h2></div>
+      <div class="chart-body">
+        <canvas id="chart" width="220" height="220" style="width:220px;height:220px"></canvas>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ================= Dialogs ================= -->
+<dialog id="catDialog">
+  <form method="dialog" id="catForm">
+    <h3 id="catDialogTitle">Add category</h3>
+    <label for="catName">Category name</label>
+    <input id="catName" required>
+    <div class="error" id="catError"></div>
+    <div class="btns"><button type="button" data-close>Cancel</button><button class="primary" value="ok">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="expDialog">
+  <form method="dialog" id="expForm">
+    <h3 id="expDialogTitle">Add expense</h3>
+    <label for="expCat">Category</label>
+    <select id="expCat" style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font:inherit"></select>
+    <label for="expName">Name</label>
+    <input id="expName" required>
+    <label for="expDesc">Description (optional)</label>
+    <input id="expDesc">
+    <label for="expAmt">Amount ($)</label>
+    <input id="expAmt" type="number" step="0.01" min="0.01" required>
+    <div class="error" id="expError"></div>
+    <div class="btns"><button type="button" data-close>Cancel</button><button class="primary" value="ok">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="confirmDialog">
+  <form method="dialog">
+    <h3>Are you sure?</h3>
+    <p id="confirmText" style="color:var(--muted);margin:6px 0 0"></p>
+    <div class="btns"><button value="cancel">Cancel</button><button class="primary" value="ok" style="background:var(--danger);border-color:var(--danger)">Delete</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const COLORS = ['#3b5bdb','#f08c00','#2f9e44','#e64980','#7048e8','#1098ad','#d9480f','#5c940d','#ae3ec9','#495057'];
+const money = n => '$' + n.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let state = { categories: [], expenses: [] };
+let selected = null;     // category id, or null for "All"
+let mode = 'login';      // auth tab
+
+// ---------------- API ----------------
+async function api(method, url, body) {
+  const res = await fetch('/api' + url, {
+    method, headers: body ? {'Content-Type': 'application/json'} : {},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (res.status === 401) { showAuth(); throw new Error('Please log in.'); }
+  const text = await res.text();
+  const json = text ? JSON.parse(text) : null;
+  if (!res.ok) throw new Error(json?.error || 'Something went wrong.');
+  return json;
+}
+async function reload() { state = await api('GET', '/data'); render(); }
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ---------------- Auth ----------------
+function setMode(m) {
+  mode = m;
+  $('tabLogin').classList.toggle('active', m === 'login');
+  $('tabRegister').classList.toggle('active', m === 'register');
+  $('authSubmit').textContent = m === 'login' ? 'Login' : 'Create account';
+  $('pwHint').classList.toggle('hidden', m === 'login');
+  $('password').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  $('authError').textContent = '';
+}
+$('tabLogin').onclick = () => setMode('login');
+$('tabRegister').onclick = () => setMode('register');
+$('password').oninput = () => {
+  const p = $('password').value;
+  const rules = { special: /[^a-zA-Z0-9\s]/.test(p), len: p.length >= 5, num: /[0-9]/.test(p), cap: /[A-Z]/.test(p) };
+  document.querySelectorAll('#pwHint li').forEach(li => li.classList.toggle('ok', rules[li.dataset.rule]));
+};
+$('authForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const me = await api('POST', '/' + mode, { username: $('username').value, password: $('password').value });
+    $('password').value = '';
+    showApp(me.username);
+  } catch (err) { $('authError').textContent = err.message; }
+};
+$('logoutBtn').onclick = async () => { await api('POST', '/logout'); showAuth(); };
+
+function showAuth() { $('app').classList.add('hidden'); $('auth').classList.remove('hidden'); setMode('login'); $('username').focus(); }
+async function showApp(username) {
+  $('who').textContent = 'Signed in as ' + username;
+  $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
+  await reload();
+}
+
+// ---------------- Render ----------------
+function catTotal(id) { return state.expenses.filter(e => e.categoryId === id).reduce((s, e) => s + e.amount, 0); }
+function colorOf(id) { return COLORS[state.categories.findIndex(c => c.id === id) % COLORS.length]; }
+
+function render() {
+  if (selected !== null && !state.categories.some(c => c.id === selected)) selected = null;
+  const total = state.expenses.reduce((s, e) => s + e.amount, 0);
+
+  // stats
+  $('statTotal').textContent = money(total);
+  $('statCount').textContent = state.expenses.length;
+  const top = state.categories.map(c => [c, catTotal(c.id)]).sort((a, b) => b[1] - a[1])[0];
+  $('statTop').textContent = top && top[1] > 0 ? top[0].name : '–';
+
+  // categories
+  const list = $('catList');
+  list.innerHTML = `<li data-id="" class="${selected === null ? 'active' : ''}">
+      <span class="dot" style="background:#adb5bd"></span><span class="nm">All categories</span><span class="amt">${money(total)}</span></li>` +
+    state.categories.map(c => `<li data-id="${c.id}" class="${selected === c.id ? 'active' : ''}">
+      <span class="dot" style="background:${colorOf(c.id)}"></span><span class="nm">${esc(c.name)}</span>
+      <span class="amt">${money(catTotal(c.id))}</span></li>`).join('') +
+    (state.categories.length ? '' : '<div class="empty">No categories yet.</div>');
+  list.querySelectorAll('li').forEach(li => li.onclick = () => {
+    selected = li.dataset.id ? Number(li.dataset.id) : null; render();
+  });
+
+  // expenses table
+  const cat = state.categories.find(c => c.id === selected);
+  $('viewTitle').textContent = cat ? cat.name : 'All expenses';
+  $('catActions').classList.toggle('hidden', !cat);
+  const q = $('search').value.trim().toLowerCase();
+  const hl = s => {
+    const t = esc(s); if (!q) return t;
+    const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[&<>"']/g, '') + ')', 'gi');
+    return t.replace(re, '<mark>$1</mark>');
+  };
+  const rows = state.expenses.filter(e =>
+    (selected === null || e.categoryId === selected) &&
+    (!q || e.name.toLowerCase().includes(q) || (e.description || '').toLowerCase().includes(q)));
+  const catName = id => state.categories.find(c => c.id === id)?.name ?? '';
+  $('expBody').innerHTML = rows.length ? rows.map(e => `<tr>
+      <td>${hl(e.name)}${selected === null ? `<div class="cat-tag">${esc(catName(e.categoryId))}</div>` : ''}</td>
+      <td class="desc">${hl(e.description)}</td>
+      <td class="num">${money(e.amount)}</td>
+      <td class="actions"><button class="link" data-edit="${e.id}">Edit</button><button class="link" data-del="${e.id}">Delete</button></td>
+    </tr>`).join('')
+    : `<tr><td colspan="4" class="empty">${q ? 'No expenses match “' + esc(q) + '”.' : 'No expenses in this category.'}</td></tr>`;
+  $('expBody').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openExpense(state.expenses.find(e => e.id == b.dataset.edit)));
+  $('expBody').querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteExpense(state.expenses.find(e => e.id == b.dataset.del)));
+  $('footCount').textContent = rows.length + (rows.length === 1 ? ' expense' : ' expenses') + (q ? ' found' : '');
+  $('footTotal').textContent = money(rows.reduce((s, e) => s + e.amount, 0));
+
+  renderChart(total);
+}
+
+function renderChart(total) {
+  const cv = $('chart'), dpr = window.devicePixelRatio || 1;
+  cv.width = 220 * dpr; cv.height = 220 * dpr;
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const cx = 110, cy = 110, r = 100, inner = 64;
+  const parts = state.categories.map(c => ({ c, v: catTotal(c.id) })).filter(p => p.v > 0);
+  let a = -Math.PI / 2;
+  if (!parts.length) {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.arc(cx, cy, inner, 0, Math.PI * 2, true);
+    ctx.fillStyle = '#e9ecef'; ctx.fill();
+  }
+  for (const p of parts) {
+    const sweep = p.v / total * Math.PI * 2;
+    ctx.beginPath(); ctx.arc(cx, cy, r, a, a + sweep); ctx.arc(cx, cy, inner, a + sweep, a, true); ctx.closePath();
+    ctx.fillStyle = colorOf(p.c.id); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    a += sweep;
+  }
+  ctx.fillStyle = '#6b7280'; ctx.font = '12px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('Total', cx, cy - 6);
+  ctx.fillStyle = '#1f2937'; ctx.font = '600 17px system-ui';
+  ctx.fillText(money(total), cx, cy + 15);
+
+  const max = Math.max(...state.categories.map(c => catTotal(c.id)), 0);
+  $('legend').innerHTML = state.categories.length ? state.categories.map(c => {
+    const v = catTotal(c.id), pct = total ? v / total * 100 : 0;
+    return `<div class="row"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:${colorOf(c.id)}"></span>
+      <span class="nm">${esc(c.name)}</span>
+      <span class="bar"><i style="width:${max ? v / max * 100 : 0}%;background:${colorOf(c.id)}"></i></span>
+      <span class="pct">${money(v)} · ${pct.toFixed(0)}%</span></div>`;
+  }).join('') : '<div class="empty">Add a category to see the chart.</div>';
+}
+
+$('search').oninput = render;
+
+// ---------------- Category dialogs ----------------
+let editingCat = null;
+function openCategory(cat) {
+  editingCat = cat;
+  $('catDialogTitle').textContent = cat ? 'Rename category' : 'Add category';
+  $('catName').value = cat ? cat.name : '';
+  $('catError').textContent = '';
+  $('catDialog').showModal(); $('catName').focus();
+}
+$('addCatBtn').onclick = () => openCategory(null);
+$('renameCatBtn').onclick = () => openCategory(state.categories.find(c => c.id === selected));
+$('catForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    if (editingCat) { await api('PUT', '/categories/' + editingCat.id, { name: $('catName').value }); toast('Category renamed'); }
+    else { const c = await api('POST', '/categories', { name: $('catName').value }); selected = c.id; toast('Category added'); }
+    $('catDialog').close(); await reload();
+  } catch (err) { $('catError').textContent = err.message; }
+};
+$('deleteCatBtn').onclick = async () => {
+  const c = state.categories.find(x => x.id === selected);
+  const n = state.expenses.filter(e => e.categoryId === c.id).length;
+  if (await confirmBox(`Delete “${c.name}”${n ? ` and its ${n} expense${n > 1 ? 's' : ''}` : ''}?`)) {
+    await api('DELETE', '/categories/' + c.id); selected = null; toast('Category deleted'); await reload();
+  }
+};
+
+// ---------------- Expense dialogs ----------------
+let editingExp = null;
+function openExpense(exp) {
+  if (!state.categories.length) { toast('Add a category first'); return; }
+  editingExp = exp;
+  $('expDialogTitle').textContent = exp ? 'Edit expense' : 'Add expense';
+  $('expCat').innerHTML = state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('expCat').value = exp ? exp.categoryId : (selected ?? state.categories[0].id);
+  $('expCat').disabled = !!exp;
+  $('expName').value = exp ? exp.name : '';
+  $('expDesc').value = exp ? exp.description : '';
+  $('expAmt').value = exp ? exp.amount : '';
+  $('expError').textContent = '';
+  $('expDialog').showModal(); $('expName').focus();
+}
+$('addExpBtn').onclick = () => openExpense(null);
+$('expForm').onsubmit = async e => {
+  e.preventDefault();
+  const body = { name: $('expName').value, description: $('expDesc').value, amount: parseFloat($('expAmt').value) };
+  try {
+    if (editingExp) { await api('PUT', '/expenses/' + editingExp.id, body); toast('Expense updated'); }
+    else { await api('POST', `/categories/${$('expCat').value}/expenses`, body); toast('Expense added'); }
+    $('expDialog').close(); await reload();
+  } catch (err) { $('expError').textContent = err.message; }
+};
+async function deleteExpense(exp) {
+  if (await confirmBox(`Delete expense “${exp.name}” (${money(exp.amount)})?`)) {
+    await api('DELETE', '/expenses/' + exp.id); toast('Expense deleted'); await reload();
+  }
+}
+
+function confirmBox(text) {
+  return new Promise(resolve => {
+    const d = $('confirmDialog'); $('confirmText').textContent = text;
+    d.returnValue = ''; d.showModal();
+    d.addEventListener('close', () => resolve(d.returnValue === 'ok'), { once: true });
+  });
+}
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+// ---------------- Start ----------------
+api('GET', '/me').then(me => me.loggedIn ? showApp(me.username) : showAuth()).catch(showAuth);
+</script>
+</body>
+</html>
