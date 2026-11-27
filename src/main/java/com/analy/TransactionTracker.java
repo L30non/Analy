@@ -1,3 +1,5 @@
+package com.analy;
+
 import java.util.Scanner;
 
 public class TransactionTracker {
