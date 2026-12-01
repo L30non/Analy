@@ -120,6 +120,10 @@
     <form id="authForm" autocomplete="on">
       <label for="username">Username</label>
       <input id="username" autocomplete="username" required>
+      <div id="emailField" class="hidden">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email">
+      </div>
       <label for="password">Password</label>
       <input id="password" type="password" autocomplete="current-password" required>
       <div id="pwHint" class="hint hidden">
@@ -259,6 +263,8 @@ function setMode(m) {
   $('tabRegister').classList.toggle('active', m === 'register');
   $('authSubmit').textContent = m === 'login' ? 'Login' : 'Create account';
   $('pwHint').classList.toggle('hidden', m === 'login');
+  $('emailField').classList.toggle('hidden', m === 'login');
+  $('email').required = m === 'register';
   $('password').autocomplete = m === 'login' ? 'current-password' : 'new-password';
   $('authError').textContent = '';
 }
@@ -272,7 +278,7 @@ $('password').oninput = () => {
 $('authForm').onsubmit = async e => {
   e.preventDefault();
   try {
-    const me = await api('POST', '/' + mode, { username: $('username').value, password: $('password').value });
+    const me = await api('POST', '/' + mode, { username: $('username').value, email: $('email').value, password: $('password').value });
     $('password').value = '';
     showApp(me.username);
   } catch (err) { $('authError').textContent = err.message; }

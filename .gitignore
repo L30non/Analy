@@ -7,3 +7,10 @@ data/
 
 # VS Code Java output (Maven builds go to target/)
 bin/
+
+# Local SQLite databases (the schema lives in src/main/resources/schema.sql)
+*.db
+
+# IntelliJ project files (IntelliJ imports the project from pom.xml)
+.idea/
+*.iml

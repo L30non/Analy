@@ -27,10 +27,30 @@
             <artifactId>spring-boot-starter</artifactId>
         </dependency>
 
-        <!-- Web UI (REST API + static page), used when running with the "web" profile -->
+        <!-- Web UI: REST API + static page in src/main/resources/static -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- Database: Spring Data JPA on SQLite (data/analy.db, created from schema.sql) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-community-dialects</artifactId>
+        </dependency>
+
+        <!-- BCrypt password hashing only (not the full Spring Security stack) -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
         </dependency>
 
         <dependency>

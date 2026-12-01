@@ -1,5 +1,8 @@
 package com.analy.web;
 
+import com.analy.model.User;
+import com.analy.service.AnalyService;
+import com.analy.service.ApiException;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,54 +15,49 @@ import java.util.Map;
 @RequestMapping("/api")
 public class ApiController {
 
-    record Credentials(String username, String password) {}
+    record Credentials(String username, String email, String password) {}
     record NameBody(String name) {}
     record ExpenseBody(String name, String description, Double amount) {}
 
-    private static final String SESSION_USER = "user";
+    private static final String SESSION_USER_ID = "userId";
+    private static final String SESSION_USERNAME = "username";
 
-    private final AnalyStore store;
+    private final AnalyService service;
 
-    public ApiController(AnalyStore store) {
-        this.store = store;
+    public ApiController(AnalyService service) {
+        this.service = service;
     }
 
-    private static void requireLogin(HttpSession session) {
-        if (session.getAttribute(SESSION_USER) == null) throw new NotLoggedIn();
+    /** The logged-in user's id; answers 401 if nobody is logged in. */
+    private static long userId(HttpSession session) {
+        Object id = session.getAttribute(SESSION_USER_ID);
+        if (id == null) throw new NotLoggedIn();
+        return (Long) id;
     }
 
     static class NotLoggedIn extends RuntimeException {}
 
+    private static Map<String, Object> startSession(User user, HttpSession session) {
+        session.setAttribute(SESSION_USER_ID, user.getId());
+        session.setAttribute(SESSION_USERNAME, user.getUsername());
+        return Map.of("loggedIn", true, "username", user.getUsername());
+    }
+
     // ---------------- account ----------------
     @GetMapping("/me")
     public Map<String, Object> me(HttpSession session) {
-        Object u = session.getAttribute(SESSION_USER);
+        Object u = session.getAttribute(SESSION_USERNAME);
         return u == null ? Map.of("loggedIn", false) : Map.of("loggedIn", true, "username", u);
     }
 
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Credentials c, HttpSession session) {
-        String u = c.username() == null ? "" : c.username().trim();
-        String p = c.password() == null ? "" : c.password().trim();
-        if (u.isEmpty() || p.isEmpty()) throw new ApiException("Username and password cannot be empty.");
-        if (!store.authenticate(u, p)) throw new ApiException("Invalid credential. Please enter again.");
-        session.setAttribute(SESSION_USER, u);
-        return me(session);
+        return startSession(service.login(c.username(), c.password()), session);
     }
 
     @PostMapping("/register")
     public Map<String, Object> register(@RequestBody Credentials c, HttpSession session) {
-        String u = c.username() == null ? "" : c.username().trim();
-        String p = c.password() == null ? "" : c.password().trim();
-        if (u.isEmpty()) throw new ApiException("Username cannot be empty.");
-        if (p.isEmpty()) throw new ApiException("Please enter your password.");
-        // Same rule as the console version
-        if (!AnalyStore.isPasswordStrong(p)) {
-            throw new ApiException("Password needs at least 5 characters, one number, one capital letter and one special character.");
-        }
-        store.register(u, p);
-        session.setAttribute(SESSION_USER, u);
-        return me(session);
+        return startSession(service.register(c.username(), c.email(), c.password()), session);
     }
 
     @PostMapping("/logout")
@@ -70,45 +68,38 @@ public class ApiController {
 
     // ---------------- data ----------------
     @GetMapping("/data")
-    public AnalyStore.Snapshot data(HttpSession session) {
-        requireLogin(session);
-        return store.view();
+    public AnalyService.DataView data(HttpSession session) {
+        return service.view(userId(session));
     }
 
     @PostMapping("/categories")
-    public AnalyStore.Category addCategory(@RequestBody NameBody b, HttpSession session) {
-        requireLogin(session);
-        return store.addCategory(b.name());
+    public AnalyService.CategoryView addCategory(@RequestBody NameBody b, HttpSession session) {
+        return service.addCategory(userId(session), b.name());
     }
 
     @PutMapping("/categories/{id}")
     public void renameCategory(@PathVariable long id, @RequestBody NameBody b, HttpSession session) {
-        requireLogin(session);
-        store.renameCategory(id, b.name());
+        service.renameCategory(userId(session), id, b.name());
     }
 
     @DeleteMapping("/categories/{id}")
     public void deleteCategory(@PathVariable long id, HttpSession session) {
-        requireLogin(session);
-        store.deleteCategory(id);
+        service.deleteCategory(userId(session), id);
     }
 
     @PostMapping("/categories/{id}/expenses")
-    public AnalyStore.Expense addExpense(@PathVariable long id, @RequestBody ExpenseBody b, HttpSession session) {
-        requireLogin(session);
-        return store.addExpense(id, b.name(), b.description(), b.amount());
+    public AnalyService.ExpenseView addExpense(@PathVariable long id, @RequestBody ExpenseBody b, HttpSession session) {
+        return service.addExpense(userId(session), id, b.name(), b.description(), b.amount());
     }
 
     @PutMapping("/expenses/{id}")
     public void updateExpense(@PathVariable long id, @RequestBody ExpenseBody b, HttpSession session) {
-        requireLogin(session);
-        store.updateExpense(id, b.name(), b.description(), b.amount());
+        service.updateExpense(userId(session), id, b.name(), b.description(), b.amount());
     }
 
     @DeleteMapping("/expenses/{id}")
     public void deleteExpense(@PathVariable long id, HttpSession session) {
-        requireLogin(session);
-        store.deleteExpense(id);
+        service.deleteExpense(userId(session), id);
     }
 
     // ---------------- errors ----------------

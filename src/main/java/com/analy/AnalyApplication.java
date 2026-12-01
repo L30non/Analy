@@ -6,6 +6,8 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.env.Environment;
 
+import java.io.File;
+
 @SpringBootApplication
 public class AnalyApplication {
 
@@ -16,6 +18,8 @@ public class AnalyApplication {
     }
 
     public static void main(String[] args) {
+        // SQLite creates the database file but not its folder (see spring.datasource.url)
+        new File("data").mkdirs();
         SpringApplication.run(AnalyApplication.class, args);
     }
 
