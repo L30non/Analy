@@ -322,6 +322,11 @@ function render() {
   const cat = state.categories.find(c => c.id === selected);
   $('viewTitle').textContent = cat ? cat.name : 'All expenses';
   $('catActions').classList.toggle('hidden', !cat);
+  // No categories yet: nothing to add an expense to or search through
+  const hasCats = state.categories.length > 0;
+  $('addExpBtn').classList.toggle('hidden', !hasCats);
+  $('search').classList.toggle('hidden', !hasCats);
+  if (!hasCats) $('search').value = '';
   const q = $('search').value.trim().toLowerCase();
   const hl = s => {
     const t = esc(s); if (!q) return t;
@@ -338,7 +343,11 @@ function render() {
       <td class="num">${money(e.amount)}</td>
       <td class="actions"><button class="link" data-edit="${e.id}">Edit</button><button class="link" data-del="${e.id}">Delete</button></td>
     </tr>`).join('')
-    : `<tr><td colspan="4" class="empty">${q ? 'No expenses match “' + esc(q) + '”.' : 'No expenses in this category.'}</td></tr>`;
+    : !hasCats
+      ? `<tr><td colspan="4" class="empty">Create a category to start adding expenses.<br>
+           <button class="primary" id="emptyAddCat" style="margin-top:10px">+ Add category</button></td></tr>`
+      : `<tr><td colspan="4" class="empty">${q ? 'No expenses match “' + esc(q) + '”.' : 'No expenses in this category.'}</td></tr>`;
+  if (!hasCats) $('emptyAddCat').onclick = () => openCategory(null);
   $('expBody').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openExpense(state.expenses.find(e => e.id == b.dataset.edit)));
   $('expBody').querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteExpense(state.expenses.find(e => e.id == b.dataset.del)));
   $('footCount').textContent = rows.length + (rows.length === 1 ? ' expense' : ' expenses') + (q ? ' found' : '');
