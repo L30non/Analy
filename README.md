@@ -11,7 +11,7 @@ Expense tracker with categories, built with Spring Boot. It runs as a web app in
 ```bash
 git clone https://github.com/L30non/Analy.git
 cd Analy
-./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
+./mvnw spring-boot:run          # Windows: .\mvnw.cmd spring-boot:run
 ```
 
 Then open http://localhost:8080 and log in with the demo account `ChoulongTep` / `ChoulongTep@12345`,
@@ -34,12 +34,16 @@ To change the tables, edit `schema.sql` (then delete your local `data/analy.db` 
 
 ## Tests
 
-`./mvnw test` (Windows: `mvnw.cmd test`). GitHub Actions also builds and tests every push on Windows and Linux.
+`./mvnw test` (Windows: `.\mvnw.cmd test`). GitHub Actions also builds and tests every push on Windows and Linux.
 
 ## Troubleshooting
 
 - **`Port 8080 was already in use`**: another copy is still running. Stop it, or run on another port:
   `./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081`
+- **`mvn` is not recognized**: you don't need Maven installed. Use the wrapper in the project folder instead:
+  `.\mvnw.cmd ...` on Windows, `./mvnw ...` on macOS/Linux.
+- **`JAVA_HOME not found` / `java` is not recognized**: install JDK 17+ and make sure `java -version` works in a new terminal
+  (on Windows, tick "Set JAVA_HOME" in the installer, or set it in System Properties → Environment Variables).
 - **`./mvnw: Permission denied`** (macOS/Linux): `chmod +x mvnw`
 - **`release version 17 not supported`** or similar: your JDK is too old; install JDK 17+.
 

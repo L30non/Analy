@@ -26,7 +26,7 @@ public class Expense {
     @Column(nullable = false)
     private double amount;
 
-    /** Not used by the UI yet (deletes are hard deletes); archived rows are hidden. */
+    /** Soft delete: "Delete expense" sets this to true; archived rows stay in the DB but are hidden. */
     @Column(name = "is_archive", nullable = false)
     private boolean archived = false;
 
@@ -59,5 +59,6 @@ public class Expense {
     public double getAmount() { return amount; }
     public void setAmount(double amount) { this.amount = amount; }
     public boolean isArchived() { return archived; }
+    public void archive() { this.archived = true; }
     public String getCreatedAt() { return createdAt; }
 }

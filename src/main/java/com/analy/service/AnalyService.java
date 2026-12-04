@@ -168,9 +168,13 @@ public class AnalyService {
         if (amount != null) e.setAmount(amount);
     }
 
+    /**
+     * Soft delete: sets is_archive = 1 instead of removing the row, so the expense
+     * disappears from the app but stays in the database.
+     */
     public void deleteExpense(long userId, long id) {
         Expense e = expenses.findByIdAndUserIdAndArchivedFalse(id, userId)
                 .orElseThrow(() -> new ApiException("Expense not found."));
-        expenses.delete(e);
+        e.archive();
     }
 }

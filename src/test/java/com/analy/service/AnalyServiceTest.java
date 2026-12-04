@@ -159,12 +159,31 @@ class AnalyServiceTest {
     }
 
     @Test
-    void deleteExpenseRemovesTheRow() {
+    void deleteExpenseArchivesTheRowInsteadOfRemovingIt() {
         long food = service.addCategory(me, "Food").id();
         long id = service.addExpense(me, food, "Dinner", "", 20.0).id();
+        long keep = service.addExpense(me, food, "Lunch", "", 5.0).id();
+
         service.deleteExpense(me, id);
-        em.flush(); // push the pending DELETE before checking with plain SQL
-        assertEquals(0, jdbc.queryForObject("select count(*) from expenses where id = ?", Integer.class, id));
+        em.flush(); // push the pending UPDATE before checking with plain SQL
+
+        // Row is still in the database, marked as archived
+        assertEquals(1, jdbc.queryForObject("select is_archive from expenses where id = ?", Integer.class, id));
+        assertEquals(0, jdbc.queryForObject("select is_archive from expenses where id = ?", Integer.class, keep));
+        // ...but gone from the app
+        assertEquals(java.util.List.of(keep), service.view(me).expenses().stream().map(AnalyService.ExpenseView::id).toList());
+        assertThrows(ApiException.class, () -> service.updateExpense(me, id, "X", "", 1.0));
+        assertThrows(ApiException.class, () -> service.deleteExpense(me, id));
+    }
+
+    @Test
+    void deletingCategoryAlsoRemovesItsArchivedExpenses() {
+        long food = service.addCategory(me, "Food").id();
+        long id = service.addExpense(me, food, "Dinner", "", 20.0).id();
+        service.deleteExpense(me, id);   // archived
+        service.deleteCategory(me, food); // must not be blocked by the archived row's foreign key
+        em.flush();
+        assertEquals(0, jdbc.queryForObject("select count(*) from expenses where category_id = ?", Integer.class, food));
     }
 
     @Test
